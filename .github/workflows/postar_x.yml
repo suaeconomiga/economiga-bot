@@ -1,0 +1,40 @@
+name: Economiga Bot X
+
+on:
+  schedule:
+    # Roda todos os dias às 12h15 (15:15 UTC) e às 21h15 (00:15 UTC) no horário de Brasília
+    - cron: '15 0,15 * * *'
+    # Se quiser subir para 3x ao dia (12h15, 18h15 e 21h15), troque a linha de cima por:
+    # - cron: '15 0,15,21 * * *'
+  workflow_dispatch: # Botão manual para testar a qualquer hora
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar arquivos do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Tweepy
+        run: pip install tweepy
+
+      - name: Rodar Bot do X
+        env:
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+        run: python bot_x.py
+
+      - name: Atualizar fila no repositório
+        run: |
+          git config user.name "Economiga Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add fila_posts.json
+          git diff --staged --quiet || git commit -m "Marca post como publicado"
+          git push
