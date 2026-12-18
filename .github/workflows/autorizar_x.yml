@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       url_retorno:
-        description: "Passo 1: deixe vazio e clique Run. Passo 2: cole aqui a URL completa da página example.com após autorizar."
+        description: "Passo 1: deixe vazio e clique Run. Passo 2: cole aqui a URL completa após autorizar."
         required: false
         default: ""
 
@@ -39,6 +39,7 @@ jobs:
           client_id = os.environ["X_CLIENT_ID"].strip()
           client_secret = os.environ["X_CLIENT_SECRET"].strip()
           url_retorno = os.environ.get("URL_RETORNO", "").strip()
+          redirect_uri = "https://github.com/suaeconomiga/economiga-bot"
 
           verifier = hashlib.sha256(f"pkce:{client_id}:{client_secret}".encode()).hexdigest()
           challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
@@ -47,21 +48,21 @@ jobs:
               params = {
                   "response_type": "code",
                   "client_id": client_id,
-                  "redirect_uri": "https://github.com/suaeconomiga/economiga-bot",
+                  "redirect_uri": redirect_uri,
                   "scope": "tweet.read tweet.write users.read offline.access",
                   "state": "economiga2026",
                   "code_challenge": challenge,
                   "code_challenge_method": "S256",
               }
               link = "https://x.com/i/oauth2/authorize?" + urllib.parse.urlencode(params)
-              print("\n=== COPIE O LINK ABAIXO (SEM QUEBRAS) ===\n")
+              print("\n=== COPIE O LINK ABAIXO ===\n")
               print(link)
-              print("\n=========================================\n")
+              print("\n===========================\n")
           else:
               parsed = urllib.parse.urlparse(url_retorno)
               code = urllib.parse.parse_qs(parsed.query).get("code", [None])[0]
               if not code:
-                  raise ValueError("Não encontrei '?code=' na URL colada. Copie a barra de endereço inteira.")
+                  raise ValueError("Não encontrei '?code=' na URL colada.")
 
               resp = requests.post(
                   "https://api.x.com/2/oauth2/token",
@@ -71,7 +72,7 @@ jobs:
                       "code": code,
                       "grant_type": "authorization_code",
                       "client_id": client_id,
-                      "redirect_uri": "https://github.com/suaeconomiga/economiga-bot",
+                      "redirect_uri": redirect_uri,
                       "code_verifier": verifier,
                   },
                   timeout=30,
@@ -82,7 +83,7 @@ jobs:
               refresh_token = resp.json()["refresh_token"]
               with open(ARQUIVO_TOKEN, "w", encoding="utf-8") as f:
                   f.write(criptografar_texto(refresh_token, client_secret))
-              print("Conta autorizada com sucesso! Token criptografado salvo em .token_cache.enc.")
+              print("Conta autorizada com sucesso!")
           EOF
 
       - name: Salvar token no repositório
