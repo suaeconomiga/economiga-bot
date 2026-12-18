@@ -37,11 +37,12 @@ jobs:
           from bot_x import criptografar_texto, ARQUIVO_TOKEN
 
           client_id = os.environ["X_CLIENT_ID"].strip()
-          client_secret = os.environ["X_CLIENT_SECRET"].strip()
+          client_secret = (os.environ.get("X_CLIENT_SECRET") or "").strip()
+          segredo_cache = client_secret or client_id
           url_retorno = os.environ.get("URL_RETORNO", "").strip()
           redirect_uri = "https://github.com/suaeconomiga/economiga-bot"
 
-          verifier = hashlib.sha256(f"pkce:{client_id}:{client_secret}".encode()).hexdigest()
+          verifier = hashlib.sha256(f"pkce:{client_id}".encode()).hexdigest()
           challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
 
           if not url_retorno:
@@ -55,34 +56,45 @@ jobs:
                   "code_challenge_method": "S256",
               }
               link = "https://x.com/i/oauth2/authorize?" + urllib.parse.urlencode(params)
-              print("\n=== COPIE O LINK ABAIXO ===\n")
+              print("\n=== ABRA ESTE LINK NO NAVEGADOR LOGADA NO @suaeconomiga ===\n")
               print(link)
-              print("\n===========================\n")
+              print("\n===========================================================\n")
           else:
               parsed = urllib.parse.urlparse(url_retorno)
               code = urllib.parse.parse_qs(parsed.query).get("code", [None])[0]
               if not code:
                   raise ValueError("Não encontrei '?code=' na URL colada.")
 
+              payload = {
+                  "code": code,
+                  "grant_type": "authorization_code",
+                  "client_id": client_id,
+                  "redirect_uri": redirect_uri,
+                  "code_verifier": verifier,
+              }
+              auth = (client_id, client_secret) if client_secret else None
+
               resp = requests.post(
                   "https://api.x.com/2/oauth2/token",
-                  auth=(client_id, client_secret),
+                  auth=auth,
                   headers={"Content-Type": "application/x-www-form-urlencoded"},
-                  data={
-                      "code": code,
-                      "grant_type": "authorization_code",
-                      "client_id": client_id,
-                      "redirect_uri": redirect_uri,
-                      "code_verifier": verifier,
-                  },
+                  data=payload,
                   timeout=30,
               )
+              if resp.status_code != 200 and auth is not None:
+                  resp = requests.post(
+                      "https://api.x.com/2/oauth2/token",
+                      headers={"Content-Type": "application/x-www-form-urlencoded"},
+                      data=payload,
+                      timeout=30,
+                  )
+
               if resp.status_code != 200:
                   raise RuntimeError(f"Falha ao trocar código ({resp.status_code}): {resp.text}")
 
               refresh_token = resp.json()["refresh_token"]
               with open(ARQUIVO_TOKEN, "w", encoding="utf-8") as f:
-                  f.write(criptografar_texto(refresh_token, client_secret))
+                  f.write(criptografar_texto(refresh_token, segredo_cache))
               print("Conta autorizada com sucesso!")
           EOF
 
