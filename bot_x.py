@@ -1,4 +1,8 @@
+import base64
+import hashlib
+import hmac
 import json
+import mimetypes
 import os
 import re
 import tempfile
@@ -6,11 +10,10 @@ import time
 import unicodedata
 import urllib.request
 import requests
-from requests_oauthlib import OAuth1
-import tweepy
 
 MODO_AQUECIMENTO = True
 ARQUIVO_FILA = "fila_posts.json"
+ARQUIVO_TOKEN = ".token_cache.enc"
 
 
 def normalizar_nome(texto):
@@ -24,63 +27,81 @@ def obter_chave(nome):
     return valor.strip()
 
 
-def diagnosticar_formato_chaves(api_key, api_secret, access_token, access_secret):
-    problemas = []
-    if api_key.startswith("AAAA") or "%" in api_key:
-        problemas.append("X_API_KEY parece ser um Bearer Token (deve ser a API Key de Consumer Keys).")
-    if "_" in api_key or ":" in api_key or len(api_key) > 35:
-        problemas.append("X_API_KEY parece ser o OAuth 2.0 Client ID (use a API Key de Consumer Keys).")
-    if "-" not in access_token:
-        problemas.append("X_ACCESS_TOKEN inválida: o Access Token precisa ter números e hífen (ex: 123456-xxxx).")
-    if len(api_secret) < 35:
-        problemas.append("X_API_SECRET está curta demais (verifique se copiou o API Key Secret completo).")
-    if len(access_secret) < 35:
-        problemas.append("X_ACCESS_SECRET está curta demais (verifique se copiou o Access Token Secret completo).")
-
-    print(
-        f"Diagnóstico de tamanho das chaves -> "
-        f"API_KEY: {len(api_key)} chars | API_SECRET: {len(api_secret)} chars | "
-        f"ACCESS_TOKEN: {len(access_token)} chars (tem hífen: {'-' in access_token}) | "
-        f"ACCESS_SECRET: {len(access_secret)} chars"
-    )
-    if problemas:
-        raise ValueError("Chaves inválidas nos Secrets do GitHub:\n- " + "\n- ".join(problemas))
+def _derivar_chaves(segredo):
+    enc_key = hashlib.sha256(b"enc:" + segredo.encode("utf-8")).digest()
+    mac_key = hashlib.sha256(b"mac:" + segredo.encode("utf-8")).digest()
+    return enc_key, mac_key
 
 
-def conectar_x():
-    api_key = obter_chave("X_API_KEY")
-    api_secret = obter_chave("X_API_SECRET")
-    access_token = obter_chave("X_ACCESS_TOKEN")
-    access_secret = obter_chave("X_ACCESS_SECRET")
+def criptografar_texto(texto, segredo):
+    enc_key, mac_key = _derivar_chaves(segredo)
+    nonce = os.urandom(16)
+    dados = texto.encode("utf-8")
+    stream = bytearray()
+    contador = 0
+    while len(stream) < len(dados):
+        bloco = hashlib.sha256(enc_key + nonce + contador.to_bytes(4, "big")).digest()
+        stream.extend(bloco)
+        contador += 1
+    cifrado = bytes(a ^ b for a, b in zip(dados, stream[: len(dados)]))
+    tag = hmac.new(mac_key, nonce + cifrado, hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(nonce + tag + cifrado).decode("ascii")
 
-    diagnosticar_formato_chaves(api_key, api_secret, access_token, access_secret)
 
-    client_v2 = tweepy.Client(
-        consumer_key=api_key,
-        consumer_secret=api_secret,
-        access_token=access_token,
-        access_token_secret=access_secret,
-    )
+def descriptografar_texto(token_b64, segredo):
+    enc_key, mac_key = _derivar_chaves(segredo)
+    bruto = base64.urlsafe_b64decode(token_b64.encode("ascii"))
+    nonce, tag, cifrado = bruto[:16], bruto[16:48], bruto[48:]
+    tag_esperada = hmac.new(mac_key, nonce + cifrado, hashlib.sha256).digest()
+    if not hmac.compare_digest(tag, tag_esperada):
+        raise ValueError("Falha de integridade ao ler .token_cache.enc.")
+    stream = bytearray()
+    contador = 0
+    while len(stream) < len(cifrado):
+        bloco = hashlib.sha256(enc_key + nonce + contador.to_bytes(4, "big")).digest()
+        stream.extend(bloco)
+        contador += 1
+    dados = bytes(a ^ b for a, b in zip(cifrado, stream[: len(cifrado)]))
+    return dados.decode("utf-8")
 
-    auth = tweepy.OAuth1UserHandler(
-        api_key, api_secret, access_token, access_secret
-    )
-    api_v1 = tweepy.API(auth)
-    oauth1_req = OAuth1(api_key, api_secret, access_token, access_secret)
 
-    # Valida a conta antes de tentar subir imagens
-    try:
-        me = client_v2.get_me(user_auth=True)
-        print(f"Autenticado com sucesso na conta: @{me.data.username}")
-    except Exception as e:
+def obter_access_token_oauth2():
+    client_id = obter_chave("X_CLIENT_ID")
+    client_secret = obter_chave("X_CLIENT_SECRET")
+
+    if not os.path.exists(ARQUIVO_TOKEN):
         raise RuntimeError(
-            f"Falha ao autenticar no X ({e}). Confira se:\n"
-            "1) O App está dentro de um Project no X Developer Portal (não Standalone);\n"
-            "2) Em User authentication settings, OAuth 1.0a está ativado como 'Web App, Automated App or Bot' com 'Read and write';\n"
-            "3) As 4 chaves nos Secrets do GitHub são de Consumer Keys e Authentication Tokens."
+            "Autorização inicial pendente: rode primeiro o workflow 'Autorizar Conta X' na aba Actions."
         )
 
-    return client_v2, api_v1, oauth1_req
+    with open(ARQUIVO_TOKEN, "r", encoding="utf-8") as f:
+        refresh_token = descriptografar_texto(f.read().strip(), client_secret)
+
+    resp = requests.post(
+        "https://api.x.com/2/oauth2/token",
+        auth=(client_id, client_secret),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        data={
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token",
+            "client_id": client_id,
+        },
+        timeout=30,
+    )
+
+    if resp.status_code != 200:
+        raise RuntimeError(
+            f"Erro ao renovar token OAuth 2.0 ({resp.status_code}): {resp.text}"
+        )
+
+    tokens = resp.json()
+    novo_access = tokens["access_token"]
+    novo_refresh = tokens.get("refresh_token", refresh_token)
+
+    with open(ARQUIVO_TOKEN, "w", encoding="utf-8") as f:
+        f.write(criptografar_texto(novo_refresh, client_secret))
+
+    return novo_access
 
 
 def extrair_tweet_id(url):
@@ -117,28 +138,24 @@ def resolver_caminho_imagem(caminho):
     )
 
 
-def upload_arquivo_x(api_v1, oauth1_req, caminho_arquivo):
-    # Tenta primeiro o upload padrão v1.1; se o X retornar 400/215, usa o endpoint v2
-    try:
-        midia = api_v1.media_upload(filename=caminho_arquivo)
-        return str(midia.media_id)
-    except tweepy.errors.HTTPException as erro_v1:
-        print(f"Upload v1.1 recusado ({erro_v1}), enviando via API v2...")
-        with open(caminho_arquivo, "rb") as img:
-            resp = requests.post(
-                "https://api.x.com/2/media/upload",
-                auth=oauth1_req,
-                files={"media": img},
-                data={"media_category": "tweet_image"},
-                timeout=30,
-            )
-        if resp.status_code not in (200, 201, 202):
-            raise RuntimeError(f"Erro no upload v2 ({resp.status_code}): {resp.text}")
-        dados = resp.json()
-        return str(dados["data"]["id"])
+def upload_imagem_v2(access_token, caminho_arquivo):
+    mime_type = mimetypes.guess_type(caminho_arquivo)[0] or "image/jpeg"
+    with open(caminho_arquivo, "rb") as img:
+        resp = requests.post(
+            "https://api.x.com/2/media/upload",
+            headers={"Authorization": f"Bearer {access_token}"},
+            files={"media": (os.path.basename(caminho_arquivo), img, mime_type)},
+            data={"media_category": "tweet_image", "media_type": mime_type},
+            timeout=30,
+        )
+
+    if resp.status_code not in (200, 201, 202):
+        raise RuntimeError(f"Erro no upload de imagem ({resp.status_code}): {resp.text}")
+
+    return str(resp.json()["data"]["id"])
 
 
-def subir_imagens(api_v1, oauth1_req, caminhos):
+def subir_imagens(access_token, caminhos):
     if not caminhos:
         return None
 
@@ -150,13 +167,13 @@ def subir_imagens(api_v1, oauth1_req, caminhos):
                 caminho_temp = tmp.name
             try:
                 urllib.request.urlretrieve(origem, caminho_temp)
-                media_ids.append(upload_arquivo_x(api_v1, oauth1_req, caminho_temp))
+                media_ids.append(upload_imagem_v2(access_token, caminho_temp))
             finally:
                 if os.path.exists(caminho_temp):
                     os.remove(caminho_temp)
         else:
             caminho_real = resolver_caminho_imagem(origem)
-            media_ids.append(upload_arquivo_x(api_v1, oauth1_req, caminho_real))
+            media_ids.append(upload_imagem_v2(access_token, caminho_real))
 
     return media_ids
 
@@ -179,7 +196,7 @@ def validar_post(item):
             )
 
 
-def publicar_item(client_v2, api_v1, oauth1_req, item):
+def publicar_item(access_token, item):
     validar_post(item)
     tipo = item.get("tipo", "thread")
     tweets = item["tweets"]
@@ -191,21 +208,33 @@ def publicar_item(client_v2, api_v1, oauth1_req, item):
 
     for idx, t in enumerate(tweets):
         texto = t["texto"]
-        media_ids = subir_imagens(api_v1, oauth1_req, t.get("imagens", []))
+        media_ids = subir_imagens(access_token, t.get("imagens", []))
 
-        kwargs = {"text": texto}
+        payload = {"text": texto}
         if media_ids:
-            kwargs["media_ids"] = media_ids
+            payload["media"] = {"media_ids": media_ids}
 
         if idx == 0:
             if quote_id:
-                kwargs["quote_tweet_id"] = quote_id
+                payload["quote_tweet_id"] = quote_id
         else:
             time.sleep(4)
-            kwargs["in_reply_to_tweet_id"] = ultimo_id
+            payload["reply"] = {"in_reply_to_tweet_id": ultimo_id}
 
-        resposta = client_v2.create_tweet(**kwargs)
-        ultimo_id = resposta.data["id"]
+        resp = requests.post(
+            "https://api.x.com/2/tweets",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+            timeout=30,
+        )
+
+        if resp.status_code not in (200, 201):
+            raise RuntimeError(f"Erro ao publicar tweet ({resp.status_code}): {resp.text}")
+
+        ultimo_id = resp.json()["data"]["id"]
         print(f"[{item['id']}] Tweet {idx + 1}/{len(tweets)} publicado! ID: {ultimo_id}")
 
 
@@ -218,8 +247,8 @@ def executar():
         print("Nenhum post pendente na fila_posts.json.")
         return
 
-    client_v2, api_v1, oauth1_req = conectar_x()
-    publicar_item(client_v2, api_v1, oauth1_req, proximo)
+    access_token = obter_access_token_oauth2()
+    publicar_item(access_token, proximo)
 
     proximo["postado"] = True
     with open(ARQUIVO_FILA, "w", encoding="utf-8") as f:
