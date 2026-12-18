@@ -47,7 +47,7 @@ jobs:
               params = {
                   "response_type": "code",
                   "client_id": client_id,
-                  "redirect_uri": "https://example.com",
+                  "redirect_uri": "https://github.com/suaeconomiga/economiga-bot",
                   "scope": "tweet.read tweet.write users.read offline.access",
                   "state": "economiga2026",
                   "code_challenge": challenge,
@@ -71,7 +71,7 @@ jobs:
                       "code": code,
                       "grant_type": "authorization_code",
                       "client_id": client_id,
-                      "redirect_uri": "https://example.com",
+                      "redirect_uri": "https://github.com/suaeconomiga/economiga-bot",
                       "code_verifier": verifier,
                   },
                   timeout=30,
