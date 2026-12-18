@@ -2,11 +2,11 @@ name: Economiga Bot X
 
 on:
   schedule:
-    # Roda todos os dias às 12h15 (15:15 UTC) e às 21h15 (00:15 UTC) no horário de Brasília
-    - cron: '15 0,15 * * *'
-    # Se quiser subir para 3x ao dia (12h15, 18h15 e 21h15), troque a linha de cima por:
-    # - cron: '15 0,15,21 * * *'
-  workflow_dispatch: # Botão manual para testar a qualquer hora
+    - cron: '15 0,15 * * *' # Todos os dias às 12h15 e às 21h15 (horário de Brasília)
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   publicar:
@@ -20,21 +20,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Instalar Tweepy
-        run: pip install tweepy
+      - name: Instalar Requests
+        run: pip install requests
 
       - name: Rodar Bot do X
         env:
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
         run: python bot_x.py
 
-      - name: Atualizar fila no repositório
+      - name: Atualizar fila e token no repositório
         run: |
           git config user.name "Economiga Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add fila_posts.json
-          git diff --staged --quiet || git commit -m "Marca post como publicado"
+          git add fila_posts.json .token_cache.enc
+          git diff --staged --quiet || git commit -m "Atualiza fila e token OAuth2"
           git push
