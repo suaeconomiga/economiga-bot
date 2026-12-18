@@ -67,7 +67,7 @@ def descriptografar_texto(token_b64, segredo):
 
 def obter_access_token_oauth2():
     client_id = obter_chave("X_CLIENT_ID")
-    client_secret = obter_chave("X_CLIENT_SECRET")
+    segredo_cache = (os.getenv("X_CLIENT_SECRET") or client_id).strip()
 
     if not os.path.exists(ARQUIVO_TOKEN):
         raise RuntimeError(
@@ -75,11 +75,10 @@ def obter_access_token_oauth2():
         )
 
     with open(ARQUIVO_TOKEN, "r", encoding="utf-8") as f:
-        refresh_token = descriptografar_texto(f.read().strip(), client_secret)
+        refresh_token = descriptografar_texto(f.read().strip(), segredo_cache)
 
     resp = requests.post(
         "https://api.x.com/2/oauth2/token",
-        auth=(client_id, client_secret),
         headers={"Content-Type": "application/x-www-form-urlencoded"},
         data={
             "refresh_token": refresh_token,
@@ -99,7 +98,7 @@ def obter_access_token_oauth2():
     novo_refresh = tokens.get("refresh_token", refresh_token)
 
     with open(ARQUIVO_TOKEN, "w", encoding="utf-8") as f:
-        f.write(criptografar_texto(novo_refresh, client_secret))
+        f.write(criptografar_texto(novo_refresh, segredo_cache))
 
     return novo_access
 
