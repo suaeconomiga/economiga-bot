@@ -65,6 +65,7 @@ def descriptografar_texto(token_b64, segredo):
     return dados.decode("utf-8")
 
 
+# --- FUNÇÃO AQUI (substitui a autenticação antiga) ---
 def obter_access_token_oauth2():
     client_id = obter_chave("X_CLIENT_ID")
     segredo_cache = (os.getenv("X_CLIENT_SECRET") or client_id).strip()
