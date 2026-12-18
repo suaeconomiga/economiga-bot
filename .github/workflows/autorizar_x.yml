@@ -48,15 +48,15 @@ jobs:
                   "response_type": "code",
                   "client_id": client_id,
                   "redirect_uri": "https://example.com",
-                  "scope": "tweet.read tweet.write users.read media.write offline.access",
+                  "scope": "tweet.read tweet.write users.read offline.access",
                   "state": "economiga2026",
                   "code_challenge": challenge,
                   "code_challenge_method": "S256",
               }
               link = "https://x.com/i/oauth2/authorize?" + urllib.parse.urlencode(params)
-              print("\n=== ABRA ESTE LINK NO NAVEGADOR LOGADA NO @suaeconomiga ===\n")
+              print("\n=== COPIE O LINK ABAIXO (SEM QUEBRAS) ===\n")
               print(link)
-              print("\n===========================================================\n")
+              print("\n=========================================\n")
           else:
               parsed = urllib.parse.urlparse(url_retorno)
               code = urllib.parse.parse_qs(parsed.query).get("code", [None])[0]
