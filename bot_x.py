@@ -3,12 +3,16 @@ import os
 import re
 import tempfile
 import time
+import unicodedata
 import urllib.request
 import tweepy
 
-# Enquanto True, bloqueia qualquer tweet com link (http/https) durante o aquecimento
 MODO_AQUECIMENTO = True
 ARQUIVO_FILA = "fila_posts.json"
+
+
+def normalizar_nome(texto):
+    return unicodedata.normalize("NFC", texto).strip().lower()
 
 
 def obter_chave(nome):
@@ -24,7 +28,6 @@ def conectar_x():
     access_token = obter_chave("X_ACCESS_TOKEN")
     access_secret = obter_chave("X_ACCESS_SECRET")
 
-    # Cliente v2 para criar tweets, threads e quotes
     client_v2 = tweepy.Client(
         consumer_key=api_key,
         consumer_secret=api_secret,
@@ -32,7 +35,6 @@ def conectar_x():
         access_token_secret=access_secret,
     )
 
-    # API v1.1 necessária para upload de imagens no plano gratuito
     auth = tweepy.OAuth1UserHandler(
         api_key, api_secret, access_token, access_secret
     )
@@ -49,9 +51,33 @@ def extrair_tweet_id(url):
 
 
 def tamanho_efetivo_tweet(texto):
-    # No X, qualquer URL conta como 23 caracteres independentemente do tamanho real
     texto_sem_urls = re.sub(r"https?://\S+", "x" * 23, texto)
     return len(texto_sem_urls)
+
+
+def resolver_caminho_imagem(caminho):
+    if os.path.exists(caminho):
+        return caminho
+
+    pasta = os.path.dirname(caminho) or "."
+    nome_base = normalizar_nome(os.path.splitext(os.path.basename(caminho))[0])
+
+    for diretorio in [pasta, "."]:
+        if os.path.isdir(diretorio):
+            for arquivo in os.listdir(diretorio):
+                base_atual = normalizar_nome(os.path.splitext(arquivo)[0])
+                if base_atual == nome_base:
+                    encontrado = os.path.join(diretorio, arquivo) if diretorio != "." else arquivo
+                    print(f"Aviso: usando '{encontrado}' no lugar de '{caminho}'.")
+                    return encontrado
+
+    arquivos_imagens = os.listdir("imagens") if os.path.isdir("imagens") else ["(pasta imagens não encontrada)"]
+    arquivos_raiz = [f for f in os.listdir(".") if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
+    raise FileNotFoundError(
+        f"Imagem '{caminho}' não encontrada.\n"
+        f"Arquivos dentro de 'imagens/': {arquivos_imagens}\n"
+        f"Imagens soltas na raiz: {arquivos_raiz}"
+    )
 
 
 def subir_imagens(api_v1, caminhos):
@@ -59,7 +85,7 @@ def subir_imagens(api_v1, caminhos):
         return None
 
     media_ids = []
-    for origem in caminhos[:4]:  # Máximo de 4 imagens por tweet no X
+    for origem in caminhos[:4]:
         if origem.startswith(("http://", "https://")):
             sufixo = os.path.splitext(origem.split("?")[0])[1] or ".jpg"
             with tempfile.NamedTemporaryFile(delete=False, suffix=sufixo) as tmp:
@@ -72,9 +98,8 @@ def subir_imagens(api_v1, caminhos):
                 if os.path.exists(caminho_temp):
                     os.remove(caminho_temp)
         else:
-            if not os.path.exists(origem):
-                raise FileNotFoundError(f"Imagem não encontrada no repositório: {origem}")
-            midia = api_v1.media_upload(filename=origem)
+            caminho_real = resolver_caminho_imagem(origem)
+            midia = api_v1.media_upload(filename=caminho_real)
             media_ids.append(midia.media_id)
 
     return media_ids
@@ -120,7 +145,7 @@ def publicar_item(client_v2, api_v1, item):
             if quote_id:
                 kwargs["quote_tweet_id"] = quote_id
         else:
-            time.sleep(4)  # Pausa curta para manter a ordem exata da thread
+            time.sleep(4)
             kwargs["in_reply_to_tweet_id"] = ultimo_id
 
         resposta = client_v2.create_tweet(**kwargs)
