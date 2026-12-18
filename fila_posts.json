@@ -1,0 +1,107 @@
+[
+  {
+    "id": "aquecimento_01_rotina_pele_oleosa",
+    "postado": false,
+    "tipo": "thread",
+    "tweets": [
+      {
+        "texto": "amigas de pele oleosa: se seu rosto tá brilhando 1h depois de lavar, você provavelmente tá ressecando ele demais 😭 vou passar o básico que realmente funciona sem precisar de mil produtos",
+        "imagens": [
+          "imagens/rotina_bancada.jpg",
+          "imagens/textura_gel.jpg"
+        ]
+      },
+      {
+        "texto": "primeiro: foge de sabonete que deixa a pele repuxando. quando você tira toda a proteção natural, seu rosto acha que tá seco e produz o dobro de óleo pra compensar. um gel de limpeza suave (tipo os com ácido salicílico, que entra no poro pra limpar o óleo) já resolve",
+        "imagens": []
+      },
+      {
+        "texto": "segundo: usa hidratante sim! pele sem água compensa produzindo ainda mais sebo. não precisa de nada caro, só um hidratante em gel bem levinho que já dá água pra pele sem pesar 🤍",
+        "imagens": []
+      },
+      {
+        "texto": "e protetor solar todo dia, mesmo dentro de casa. o sol oxida a oleosidade do rosto e faz qualquer espinha virar mancha escura. pega um de toque seco que segura o brilho o dia inteiro",
+        "imagens": []
+      },
+      {
+        "texto": "no fim é só isso: gel de limpeza suave, hidratante em gel e protetor toque seco. simples, barato e não dá efeito rebote. salva pra lembrar antes de sair comprando coisa aleatória 🎀",
+        "imagens": []
+      }
+    ]
+  },
+  {
+    "id": "aquecimento_02_farmacia_vale_pena",
+    "postado": false,
+    "tipo": "post",
+    "tweets": [
+      {
+        "texto": "meninas olhando essa prateleira da farmácia: qual produto de skincare realmente vale cada centavo e qual vocês acham que é só hype caro? quero saber o que funciona de verdade pra vocês 🤍",
+        "imagens": [
+          "imagens/prateleira_farmacia.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aquecimento_03_pele_sensibilizada",
+    "postado": false,
+    "tipo": "thread",
+    "tweets": [
+      {
+        "texto": "se até seu hidratante básico tá fazendo o rosto arder ou ficar vermelho, dá um tempo nos ácidos 😭 sua pele só tá sensibilizada e passar mais coisa forte vai piorar as espinhas",
+        "imagens": [
+          "imagens/sheet_mask_relax.jpg",
+          "imagens/creme_calmante.jpg"
+        ]
+      },
+      {
+        "texto": "fica uma semaninha só no básico: sabonete suave, um hidratante calmante (tipo com pantenol) e protetor solar de manhã. a pele se recupera sozinha rapidinho 🫧",
+        "imagens": []
+      }
+    ]
+  },
+  {
+    "id": "aquecimento_04_cravos_nariz",
+    "postado": false,
+    "tipo": "thread",
+    "tweets": [
+      {
+        "texto": "sobre aqueles pontinhos pretos no nariz: ficar espremendo ou usando esfoliante grosso só machuca a pele e não tira o que tá dentro do poro",
+        "imagens": [
+          "imagens/poros_nariz.jpg",
+          "imagens/tonico_pastel.jpg"
+        ]
+      },
+      {
+        "texto": "o que funciona de verdade sem gastar muito é usar um sabonete ou tônico com ácido salicílico umas 2x na semana à noite, pq ele limpa a oleosidade lá dentro do poro sem precisar esfregar ✨",
+        "imagens": []
+      }
+    ]
+  },
+  {
+    "id": "aquecimento_05_meme_acidos",
+    "postado": false,
+    "tipo": "post",
+    "tweets": [
+      {
+        "texto": "eu olhando pra minha cara toda vermelha depois de misturar 3 ácidos diferentes na mesma noite achando que ia acordar com pele de vidro",
+        "imagens": [
+          "imagens/meme_bombastico.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aquecimento_06_pele_glow",
+    "postado": false,
+    "tipo": "post",
+    "tweets": [
+      {
+        "texto": "o segredo daquele viço bonito na pele não é iluminador caro, é hidratar direitinho todo dia e não pular o protetor solar 🤍",
+        "imagens": [
+          "imagens/pele_glow.jpg"
+        ]
+      }
+    ]
+  }
+]
