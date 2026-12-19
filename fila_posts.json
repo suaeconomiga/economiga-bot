@@ -12,19 +12,6 @@
         ]
       },
       {
-    "id": "trend_apotecaria_01",
-    "postado": false,
-    "tipo": "post",
-    "posts": [
-      {
-        "texto": "toda vez q eu vejo diários de uma apotecária e lembro da maomao descobrindo q o pó facial caro das concubinas era literalmente veneno, eu pego todos os meus potes do banheiro pra ler os ingredientes como se entendesse de química\n\na vdd é q a gente paga caro em embalagem bonita e nem sabe o q tá passando no rosto\n\nqual foi o último produto de skincare q vcs testaram e pensaram: ok, esse realmente funciona?",
-        "imagens": [
-          "imagens/imagemassistindodiariosdeumaapotecaria.jpg"
-        ]
-      }
-      ]
-      },
-      {
         "texto": "primeiro: foge de sabonete q deixa a pele repuxando. qdo vc tira toda a proteção natural, seu rosto acha q tá seco e produz o dobro de óleo pra compensar\n\num gel de limpeza suave (tipo os com ácido salicílico, q entra no poro pra limpar o óleo) já resolve",
         "imagens": []
       },
@@ -42,6 +29,19 @@
       }
     ]
   },
+   {
+    "id": "trend_apotecaria_01",
+    "postado": false,
+    "tipo": "post",
+    "posts": [
+      {
+        "texto": "toda vez q eu vejo diários de uma apotecária e lembro da maomao descobrindo q o pó facial caro das concubinas era literalmente veneno, eu pego todos os meus potes do banheiro pra ler os ingredientes como se entendesse de química\n\na vdd é q a gente paga caro em embalagem bonita e nem sabe o q tá passando no rosto\n\nqual foi o último produto de skincare q vcs testaram e pensaram: ok, esse realmente funciona?",
+        "imagens": [
+          "imagens/imagemassistindodiariosdeumaapotecaria.jpg"
+            ]
+          }
+        ]
+      },
   {
     "id": "aquecimento_02_farmacia_vale_pena",
     "postado": false,
