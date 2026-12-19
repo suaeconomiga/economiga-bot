@@ -29,19 +29,19 @@
       }
     ]
   },
-   {
+  {
     "id": "trend_apotecaria_01",
-    "postado": false,
+    "postado": true,
     "tipo": "post",
     "posts": [
       {
         "texto": "toda vez q eu vejo diários de uma apotecária e lembro da maomao descobrindo q o pó facial caro das concubinas era literalmente veneno, eu pego todos os meus potes do banheiro pra ler os ingredientes como se entendesse de química\n\na vdd é q a gente paga caro em embalagem bonita e nem sabe o q tá passando no rosto\n\nqual foi o último produto de skincare q vcs testaram e pensaram: ok, esse realmente funciona?",
         "imagens": [
           "imagens/imagemassistindodiariosdeumaapotecaria.jpg"
-            ]
-          }
         ]
-      },
+      }
+    ]
+  },
   {
     "id": "aquecimento_02_farmacia_vale_pena",
     "postado": false,
