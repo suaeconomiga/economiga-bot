@@ -2,7 +2,7 @@ name: Economiga Bot X
 
 on:
   schedule:
-    - cron: '15 0,15 * * *' # Todos os dias às 12h15 e às 21h15 (horário de Brasília)
+    - cron: '15 0,15 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,6 @@ jobs:
       - name: Rodar Bot do X
         env:
           X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
-          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
         run: python bot_x.py
 
       - name: Atualizar fila e token no repositório
