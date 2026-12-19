@@ -65,10 +65,8 @@ def descriptografar_texto(token_b64, segredo):
     return dados.decode("utf-8")
 
 
-# --- FUNÇÃO AQUI (substitui a autenticação antiga) ---
 def obter_access_token_oauth2():
     client_id = obter_chave("X_CLIENT_ID")
-    segredo_cache = (os.getenv("X_CLIENT_SECRET") or client_id).strip()
 
     if not os.path.exists(ARQUIVO_TOKEN):
         raise RuntimeError(
@@ -76,7 +74,7 @@ def obter_access_token_oauth2():
         )
 
     with open(ARQUIVO_TOKEN, "r", encoding="utf-8") as f:
-        refresh_token = descriptografar_texto(f.read().strip(), segredo_cache)
+        refresh_token = descriptografar_texto(f.read().strip(), client_id)
 
     resp = requests.post(
         "https://api.x.com/2/oauth2/token",
@@ -99,7 +97,7 @@ def obter_access_token_oauth2():
     novo_refresh = tokens.get("refresh_token", refresh_token)
 
     with open(ARQUIVO_TOKEN, "w", encoding="utf-8") as f:
-        f.write(criptografar_texto(novo_refresh, segredo_cache))
+        f.write(criptografar_texto(novo_refresh, client_id))
 
     return novo_access
 
