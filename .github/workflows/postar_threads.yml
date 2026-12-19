@@ -1,0 +1,39 @@
+name: Economiga Bot Threads
+
+on:
+  schedule:
+    - cron: '15 13,18,22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar arquivos do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Requests
+        run: pip install requests
+
+      - name: Rodar Bot do Threads
+        env:
+          THREADS_APP_ID: ${{ secrets.THREADS_APP_ID }}
+          THREADS_APP_SECRET: ${{ secrets.THREADS_APP_SECRET }}
+          THREADS_INITIAL_TOKEN: ${{ secrets.THREADS_INITIAL_TOKEN }}
+        run: python bot_threads.py
+
+      - name: Atualizar fila e token no repositório
+        run: |
+          git config user.name "Economiga Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add fila_posts.json .threads_token.enc
+          git diff --staged --quiet || git commit -m "Publica achadinho no Threads e atualiza fila"
+          git push
