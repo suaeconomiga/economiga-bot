@@ -117,7 +117,7 @@
       }
     ]
   },
-    {
+  {
     "id": "aquecimento_07_arrependimento_caro",
     "postado": false,
     "tipo": "post",
@@ -129,12 +129,12 @@
     ]
   },
   {
-    "id": "aquecimento_08_protetor_solar",
+    "id": "aquecimento_08_ultima_gota",
     "postado": false,
     "tipo": "post",
     "posts": [
       {
-        "texto": "achar um protetor solar facial q não deixa a cara branca, não esfarela na maquiagem e não custa um rim deveria contar como conquista adulta na vida de qualquer pessoa",
+        "texto": "vc sabe q um produto realmente valeu cada centavo quando ele acaba e vc dá um jeito de cortar o tubo no meio só pra raspar os últimos três dias de uso",
         "imagens": []
       }
     ]
@@ -156,20 +156,9 @@
     "tipo": "post",
     "posts": [
       {
-        "texto": "a paz de espírito q dá quando vc para de testar 15 coisas novas toda semana e finalmente fecha uma duplinha básica de sabonete + hidratante q sua pele ama\n\nquantos passos tem a rotina de vcs hoje na vida real?",
+        "texto": "a paz de espírito q dá quando vc para de testar 15 coisas novas toda semana e finalmente fecha uma duplinha básica de sabonete + hidratante q sua pele ama\n\nquantos passos tem a rotina de vcs hoje?",
         "imagens": []
       }
     ]
-  },
-  {
-    "id": "aquecimento_11_lip_combo",
-    "postado": false,
-    "tipo": "post",
-    "posts": [
-      {
-        "texto": "vcs também têm aquele gloss ou balm baratinho q fica jogado no fundo da bolsa e acaba sendo mil vezes mais usado do q os batons caros da penteadeira?\n\nqual item de make vcs sempre carregam na bolsa?",
-        "imagens": []
-      }
-    ]
-  }
+  } 
 ]
