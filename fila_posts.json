@@ -119,7 +119,7 @@
   },
   {
     "id": "aquecimento_07_arrependimento_caro",
-    "postado": false,
+    "postado": true,
     "tipo": "post",
     "posts": [
       {
@@ -160,5 +160,5 @@
         "imagens": []
       }
     ]
-  } 
+  }
 ]
