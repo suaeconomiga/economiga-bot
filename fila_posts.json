@@ -116,5 +116,60 @@
         ]
       }
     ]
+  },
+    {
+    "id": "aquecimento_07_arrependimento_caro",
+    "postado": false,
+    "tipo": "post",
+    "posts": [
+      {
+        "texto": "nada dói mais no bolso do q gastar caro num produtinho q viralizou no tiktok e descobrir q ele deixa a pele toda pegajosa ou arde o rosto\n\nqual foi a compra de beleza mais superestimada q vcs já fizeram?",
+        "imagens": []
+      }
+    ]
+  },
+  {
+    "id": "aquecimento_08_protetor_solar",
+    "postado": false,
+    "tipo": "post",
+    "posts": [
+      {
+        "texto": "achar um protetor solar facial q não deixa a cara branca, não esfarela na maquiagem e não custa um rim deveria contar como conquista adulta na vida de qualquer pessoa",
+        "imagens": []
+      }
+    ]
+  },
+  {
+    "id": "aquecimento_09_cheiro_limpo",
+    "postado": false,
+    "tipo": "post",
+    "posts": [
+      {
+        "texto": "eu amo um perfume importado, mas tem dias q tudo o q eu quero é aquele body splash ou hidratante com cheirinho de banho tomado q dura o dia inteiro sem dar dor de cabeça\n\nqual é o cheirinho favorito de vcs pro dia a dia?",
+        "imagens": []
+      }
+    ]
+  },
+  {
+    "id": "aquecimento_10_dupla_infalivel",
+    "postado": false,
+    "tipo": "post",
+    "posts": [
+      {
+        "texto": "a paz de espírito q dá quando vc para de testar 15 coisas novas toda semana e finalmente fecha uma duplinha básica de sabonete + hidratante q sua pele ama\n\nquantos passos tem a rotina de vcs hoje na vida real?",
+        "imagens": []
+      }
+    ]
+  },
+  {
+    "id": "aquecimento_11_lip_combo",
+    "postado": false,
+    "tipo": "post",
+    "posts": [
+      {
+        "texto": "vcs também têm aquele gloss ou balm baratinho q fica jogado no fundo da bolsa e acaba sendo mil vezes mais usado do q os batons caros da penteadeira?\n\nqual item de make vcs sempre carregam na bolsa?",
+        "imagens": []
+      }
+    ]
   }
 ]
