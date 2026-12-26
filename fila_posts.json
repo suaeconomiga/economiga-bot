@@ -160,5 +160,23 @@
         "imagens": []
       }
     ]
+  },
+    {
+    "id": "afiliado_01_evidencias_traicao",
+    "postado": false,
+    "tipo": "thread",
+    "posts": [
+      {
+        "texto": "faz tempo q eu não lia uma história como evidências de uma traição q me prendesse tanto logo nas primeiras páginas do livro\n\nele inteiro é contado só pelas cartas q os personagens trocam\n\ntudo começa quando uma esposa escreve pro marido da mulher q ela desconfia ser amante do marido dela\n\nvc vai montando os segredos junto com eles e é impossível largar, acabei de terminar em um dia",
+        "imagens": [
+          "imagens/kindleevidenciasdeumstraicao.jpg",
+          "imagens/snopseevidenciasdeumatraicao.png"
+        ]
+      },
+      {
+        "texto": "pra quem gosta desse estilo de história e quiser conferir onde eu peguei: https://amzn.to/4udHDKG",
+        "imagens": []
+      }
+    ]
   }
 ]
