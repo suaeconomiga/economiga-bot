@@ -161,9 +161,9 @@
       }
     ]
   },
-    {
+  {
     "id": "afiliado_01_evidencias_traicao",
-    "postado": false,
+    "postado": true,
     "tipo": "thread",
     "posts": [
       {
