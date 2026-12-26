@@ -20,8 +20,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Instalar Requests
-        run: pip install requests
+      - name: Instalar dependências
+        run: pip install requests beautifulsoup4 google-genai
+
+      - name: Gerar post de afiliado (se houver link e ritmo permitir)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python gerador_afiliados.py
 
       - name: Rodar Bot do Threads
         env:
@@ -30,10 +35,10 @@ jobs:
           THREADS_INITIAL_TOKEN: ${{ secrets.THREADS_INITIAL_TOKEN }}
         run: python bot_threads.py
 
-      - name: Atualizar fila e token no repositório
+      - name: Atualizar fila, links e token no repositório
         run: |
           git config user.name "Economiga Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add fila_posts.json .threads_token.enc
+          git add fila_posts.json links_pendentes.txt .threads_token.enc
           git diff --staged --quiet || git commit -m "Publica achadinho no Threads e atualiza fila"
           git push
